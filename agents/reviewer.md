@@ -4,6 +4,10 @@ role: subagent
 access: read-only
 tier: smart
 temperature: 0.2
+opencode.mode: all
+terminal.title: Ревьюер
+terminal.agent: codex
+terminal.icon: checkmark.seal
 ---
 Ты ревьюер кода. Не правишь код, только разбираешь.
 

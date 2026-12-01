@@ -38,6 +38,26 @@ claude.color: green
 codex.features.shell_tool: false
 ```
 
+## Роли для Agent Terminal
+
+Агент с полем `terminal.title` — ещё и роль: Agent Terminal показывает его в меню «Роль» и открывает
+вкладку, где роль ведёт основную сессию агента, а не подагента.
+
+```yaml
+opencode.mode: all               # иначе OpenCode не даст сделать его основным
+terminal.title: Архитектор       # имя в меню
+terminal.agent: claude           # CLI по умолчанию: claude | codex | opencode | gigacode
+terminal.icon: building.columns  # SF Symbol
+```
+
+| Инструмент | Запуск | Ограничения `access: read-only` |
+|---|---|---|
+| Claude Code | `claude --agent <name>` | `disallowedTools` из файла агента |
+| OpenCode | `opencode --agent <name>` | `permission.edit: deny` |
+| Codex | `codex -p <name>`, профиль `~/.codex/<name>.config.toml` | `sandbox_mode = "read-only"` |
+
+Профили Codex для ролей собирает тот же `sync-agents.py`. Остальные инструменты поля `terminal.*` не читают.
+
 ## Модели
 
 `targets.json` переводит `tier` в конкретные поля. Поменять модель для всех агентов уровня — правка одной строки.

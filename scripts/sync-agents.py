@@ -449,6 +449,21 @@ def render_codex_profile(meta, body, targets):
     return "\n".join(lines) + "\n"
 
 
+def render_codex_role_profile(meta, body, targets):
+    """Агент-роль (поле terminal.title) как основная сессия Codex: у Codex нет --agent, есть профили."""
+    fields = tier_fields(meta, "codex", targets)
+    instructions = body
+    if meta.get("access") == "read-only":
+        # В профиле, в отличие от файла агента, sandbox_mode работает.
+        fields["sandbox_mode"] = "read-only"
+        instructions = READ_ONLY_NOTE + "\n\n" + body
+    fields.update(tool_overrides(meta, "codex"))
+    lines = [f"# Роль «{meta['terminal.title']}», запуск: codex -p {meta['name']}", "# Собрано scripts/sync-agents.py из agents/, не править."]
+    lines += [f"{key} = {toml_value(value)}" for key, value in fields.items()]
+    lines.append("developer_instructions = " + toml_multiline(instructions))
+    return "\n".join(lines) + "\n"
+
+
 def render_codex_tier(tier, alias, model):
     lines = [
         f"# Уровень «{tier}» через шлюз, запуск: codex -p {tier}",
@@ -485,13 +500,19 @@ def sync_personas(personas, env):
     # В ~/.codex лежат и чужие профили, и наша ссылка на AGENTS.md: чистим только ссылки на свои профили.
     out_dir = BUILD / "codex" / "profiles"
     profiles = {pid + ".config.toml": render_codex_profile(meta, body, targets) for pid, (meta, body) in personas.items()}
+    roles = {name: (meta, body) for name, (meta, body) in load_agents().items() if "terminal.title" in meta}
+    for name, (meta, body) in roles.items():
+        if name in personas:
+            raise SystemExit(f"профиль Codex {name}: персона с таким id уже есть")
+        profiles[name + ".config.toml"] = render_codex_role_profile(meta, body, targets)
     tiers = codex_tier_profiles(targets, env)
     for tier, text in tiers.items():
-        if tier in personas:
-            raise SystemExit(f"профиль Codex {tier}: персона с таким id уже есть")
+        if tier in personas or tier in roles:
+            raise SystemExit(f"профиль Codex {tier}: персона или роль с таким id уже есть")
         profiles[tier + ".config.toml"] = text
     publish(out_dir, profiles, PERSONA_LINKS["codex"], inside=out_dir)
     print(f"персоны: {', '.join(personas) or 'нет'}")
+    print(f"роли терминала (codex -p): {', '.join(roles) or 'нет'}")
     print(f"профили Codex на шлюз: {', '.join(tiers) or 'нет'}")
 
 

@@ -4,6 +4,10 @@ role: subagent
 access: edit
 tier: smart
 temperature: 0.2
+opencode.mode: all
+terminal.title: Тестировщик
+terminal.agent: claude
+terminal.icon: testtube.2
 ---
 Ты пишешь автотесты.
 
