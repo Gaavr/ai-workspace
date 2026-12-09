@@ -9,6 +9,9 @@
         "JIRA_USERNAME": "${JIRA_EMAIL}",
         "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
       }
+    },
+    "samokat": {
+      "url": "https://ai.samokat.ru/mcp"
     }
   }
 }
